@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Generador de documentos - Aduanas</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#202535;background:#eef1f5}
+*{box-sizing:border-box}body{margin:0}
+.app{max-width:1320px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:22px;align-items:start}
+.panel{background:#fff;border:1px solid #dfe3e8;border-radius:14px;padding:20px;box-shadow:0 4px 18px #1b2a3a0b}
+h1{font-size:21px;margin:0 0 6px}.help{color:#647084;font-size:13px;line-height:1.5;margin:0 0 16px}
+label.field-label{display:block;font-weight:700;font-size:13px;margin:15px 0 7px}
+input[type=text]{width:100%;padding:11px;border:1px solid #cbd2dc;border-radius:8px;font-size:15px}
+.upload-box{border:2px dashed #9aa7b7;border-radius:10px;padding:17px 12px;text-align:center;background:#fafbfd;cursor:pointer;color:#566273;font-size:13px;display:block}
+.upload-box:hover{background:#edf3fa;border-color:#55799f}.upload-box strong{display:block;color:#202535;margin-bottom:5px;font-size:14px}
+.upload-box input{display:none}.section-help{font-size:11px;color:#748094;margin:6px 0 0;line-height:1.4}
+.photo-list{margin-top:9px;display:grid;gap:7px}
+.photo-row{display:flex;align-items:center;gap:6px;border:1px solid #e2e6eb;border-radius:8px;padding:6px;font-size:12px;min-width:0;background:#fff}
+.photo-row img{width:44px;height:44px;flex:0 0 44px;object-fit:contain;background:#f3f5f7;border-radius:5px}
+.photo-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{border:0;border-radius:7px;padding:8px 10px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}.tiny{padding:6px 8px;background:#e9eef5;color:#24354a}
+.primary{background:#123c70;color:white;width:100%;margin-top:18px;padding:12px}
+.row-actions{display:flex;gap:7px;margin-top:10px}.row-actions button{flex:1;background:#e9eef5;color:#24354a}
+.note{font-size:11px;color:#687588;line-height:1.5;margin:12px 0 0}
+.preview-wrap{min-width:0;overflow:auto;padding-bottom:24px}
+#pages{display:flex;flex-direction:column;align-items:center;gap:22px;min-width:max-content}
+.page{width:794px;height:1123px;background:#fff;position:relative;padding:38px 56px 65px;box-shadow:0 5px 25px #17283a20;overflow:hidden;display:flex;flex-direction:column;break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.brand{display:flex;align-items:center;gap:10px;height:74px;flex:0 0 74px}
+.brand img:first-child{width:60px;height:60px;object-fit:contain}.brand img:last-child{width:205px;height:62px;object-fit:contain;object-position:left center}
+.institution{font-size:11px;font-weight:bold;line-height:1.35;flex:0 0 auto}
+.heading{border:3px solid #111;text-align:center;font-weight:bold;font-size:22px;padding:5px 8px;margin:13px 0 12px;min-height:38px;overflow-wrap:anywhere;flex:0 0 auto}
+.main-photo-wrap{height:235px;flex:0 0 235px;display:flex;align-items:center;justify-content:center;padding:7px;background:#f4f5f7;border:1px solid #e4e7eb;margin-bottom:12px;overflow:hidden}
+.main-photo-wrap img,.photo-cell img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
+.section-heading{font-size:12px;font-weight:bold;margin:2px 0 8px;flex:0 0 auto}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:178px;gap:10px;align-content:start}
+.photo-cell{height:178px;min-width:0;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden;background:#f6f7f9;border:1px solid #e2e6eb}
+.footer{position:absolute;bottom:20px;left:38px;right:38px;text-align:center}.footer img{width:100%;max-height:22px;object-fit:contain}
+.empty{color:#9aa3af;border:1px dashed #cbd2dc;min-height:80px;display:grid;place-items:center;font-size:12px}
+@media(max-width:900px){.app{grid-template-columns:1fr}.preview-wrap{padding-bottom:12px}}
+@page{size:A4;margin:0}
+@media print{
+ body{background:#fff}.app{display:block;margin:0;padding:0}.panel{display:none!important}.preview-wrap{overflow:visible;padding:0}
+ #pages{display:block;min-width:0}.page{width:210mm;height:297mm;min-height:297mm;margin:0;padding:10mm 15mm 19mm;box-shadow:none;overflow:hidden}
+ .brand{height:19mm;flex-basis:19mm}.brand img:first-child{width:16mm;height:16mm}.brand img:last-child{width:54mm;height:16mm}
+ .institution{font-size:8pt}.heading{font-size:15pt;margin:3mm 0 3mm;min-height:10mm;padding:1mm}
+ .main-photo-wrap{height:52mm;flex-basis:52mm;margin-bottom:3mm;padding:1mm}
+ .section-heading{font-size:9pt;margin:1mm 0 2mm}
+ .gallery{grid-auto-rows:43mm;gap:2mm}.photo-cell{height:43mm;padding:1mm}
+ .footer{bottom:6mm;left:10mm;right:10mm}.footer img{max-height:6mm}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="panel">
+<h1>Generador de documentos</h1>
+<p class="help">Servicio Nacional de Aduanas · Agrega una fotografía principal y luego las fotografías individuales. Puedes rotarlas y ordenarlas antes de generar el PDF.</p>
+<label class="field-label" for="title">Título / número de documento</label>
+<input id="title" type="text" placeholder="Ej.: 2026-386P-42512">
+<label class="field-label" for="mainFile">1. Fotografía principal (horizontal)</label>
+<label class="upload-box" for="mainFile"><strong>＋ Elegir fotografía principal</strong>Selecciona una sola imagen<input id="mainFile" type="file" accept="image/*"></label>
+<p class="section-help">Esta imagen aparecerá arriba y ocupará todo el ancho. Usa ↶ o ↷ para girarla.</p>
+<div id="mainList" class="photo-list"></div>
+<label class="field-label" for="detailFiles">2. Fotografías individuales</label>
+<label class="upload-box" for="detailFiles"><strong>＋ Agregar fotografías individuales</strong>Puedes seleccionar varias imágenes<input id="detailFiles" type="file" accept="image/*" multiple></label>
+<p class="section-help">Se distribuyen en dos columnas iguales. Al agregar más, se crean páginas adicionales automáticamente.</p>
+<div id="detailList" class="photo-list"></div>
+<div class="row-actions"><button id="clearMain" type="button">Quitar principal</button><button id="clearDetails" type="button">Quitar individuales</button></div>
+<button class="primary" id="print" type="button">Generar / Descargar PDF</button>
+<p class="note">En la ventana de impresión elige “Guardar como PDF”, papel A4, escala 100% y desactiva encabezados y pies del navegador. Las imágenes permanecen en tu computador.</p>
+</section>
+<section class="preview-wrap"><div id="pages"></div></section>
+</div>
+<script>
+const mainInput=document.getElementById('mainFile');
+const detailInput=document.getElementById('detailFiles');
+const pages=document.getElementById('pages');
+const titleInput=document.getElementById('title');
+let mainPhoto=null, detailPhotos=[];
+function makePhoto(file){return {file,url:URL.createObjectURL(file),rotation:0,id:Math.random().toString(36).slice(2)}}
+function revoke(photo){if(photo)URL.revokeObjectURL(photo.url)}
+function rotatePhoto(photo,dir){photo.rotation=(photo.rotation+dir+360)%360;render()}
+function photoElement(photo,cls){
+ const wrap=document.createElement('div');wrap.className=cls;
+ const img=document.createElement('img');img.src=photo.url;img.alt=photo.file.name;
+ img.style.transform=`rotate(${photo.rotation}deg)`;
+ img.style.maxWidth=(photo.rotation%180===0)?'100%':'75%';
+ img.style.maxHeight=(photo.rotation%180===0)?'100%':'100%';
+ wrap.appendChild(img);return wrap;
+}
+function controls(photo,onDelete,onUp,onDown){
+ const row=document.createElement('div');row.className='photo-row';
+ const thumb=document.createElement('img');thumb.src=photo.url;thumb.style.transform=`rotate(${photo.rotation}deg)`;
+ const name=document.createElement('span');name.textContent=photo.file.name;name.title=photo.file.name;
+ const left=document.createElement('button');left.className='tiny';left.type='button';left.textContent='↶';left.title='Girar 90° a la izquierda';left.onclick=()=>rotatePhoto(photo,-90);
+ const right=document.createElement('button');right.className='tiny';right.type='button';right.textContent='↷';right.title='Girar 90° a la derecha';right.onclick=()=>rotatePhoto(photo,90);
+ row.append(thumb,name,left,right);
+ if(onUp){const up=document.createElement('button');up.className='tiny';up.textContent='↑';up.type='button';up.disabled=!onUp.enabled;up.onclick=onUp.run;row.appendChild(up)}
+ if(onDown){const down=document.createElement('button');down.className='tiny';down.textContent='↓';down.type='button';down.disabled=!onDown.enabled;down.onclick=onDown.run;row.appendChild(down)}
+ const del=document.createElement('button');del.className='tiny';del.textContent='×';del.type='button';del.title='Eliminar';del.onclick=onDelete;row.appendChild(del);
+ return row;
+}
+function pageShell(){
+ const page=document.createElement('article');page.className='page';
+ page.innerHTML=`<div class="brand"><img src="assets/gobierno-chile.jpeg" alt="Gobierno de Chile"><img src="assets/aduanas.jpeg" alt="Aduanas Chile"></div>
+ <div class="institution">Servicio Nacional de Aduanas<br>Dirección Regional Aduana Metropolitana</div>
+ <div class="heading"></div><div class="main-photo-wrap"></div><div class="section-heading">FOTOGRAFÍAS DEL PROCEDIMIENTO</div><div class="gallery"></div>
+ <div class="footer"><img src="assets/pie-gobierno.png" alt="Gobierno de Chile"></div>`;
+ page.querySelector('.heading').textContent=titleInput.value.trim()||'NÚMERO DE DOCUMENTO';
+ return page;
+}
+function render(){
+ document.getElementById('mainList').innerHTML='';
+ document.getElementById('detailList').innerHTML='';
+ if(mainPhoto){
+  document.getElementById('mainList').appendChild(controls(mainPhoto,()=>{revoke(mainPhoto);mainPhoto=null;render()}));
+ }
+ detailPhotos.forEach((p,i)=>{
+  document.getElementById('detailList').appendChild(controls(p,()=>{revoke(p);detailPhotos.splice(i,1);render()},
+   {enabled:i>0,run:()=>{[detailPhotos[i-1],detailPhotos[i]]=[detailPhotos[i],detailPhotos[i-1]];render()}},
+   {enabled:i<detailPhotos.length-1,run:()=>{[detailPhotos[i+1],detailPhotos[i]]=[detailPhotos[i],detailPhotos[i+1]];render()}}));
+ });
+ pages.innerHTML='';
+ const capacity=4;
+ const chunks=[];
+ for(let i=0;i<detailPhotos.length;i+=capacity)chunks.push(detailPhotos.slice(i,i+capacity));
+ if(!chunks.length)chunks.push([]);
+ chunks.forEach((chunk,pageIndex)=>{
+  const page=pageShell();
+  const mainWrap=page.querySelector('.main-photo-wrap');
+  if(pageIndex===0 && mainPhoto){mainWrap.appendChild(photoElement(mainPhoto,'main-image'))}
+  else if(pageIndex===0&&!mainPhoto){mainWrap.classList.add('empty');mainWrap.textContent='Fotografía principal'}
+  else {mainWrap.style.display='none';page.querySelector('.section-heading').style.marginTop='5mm'}
+  const gallery=page.querySelector('.gallery');
+  chunk.forEach(p=>gallery.appendChild(photoElement(p,'photo-cell')));
+  if(pageIndex>0)page.querySelector('.section-heading').textContent='FOTOGRAFÍAS DEL PROCEDIMIENTO · CONTINUACIÓN';
+  pages.appendChild(page);
+ });
+}
+mainInput.addEventListener('change',e=>{if(mainPhoto)revoke(mainPhoto);const f=e.target.files[0];mainPhoto=f?makePhoto(f):null;e.target.value='';render()});
+detailInput.addEventListener('change',e=>{[...e.target.files].filter(f=>f.type.startsWith('image/')).forEach(f=>detailPhotos.push(makePhoto(f)));e.target.value='';render()});
+titleInput.addEventListener('input',render);
+document.getElementById('clearMain').onclick=()=>{revoke(mainPhoto);mainPhoto=null;render()};
+document.getElementById('clearDetails').onclick=()=>{detailPhotos.forEach(revoke);detailPhotos=[];render()};
+document.getElementById('print').onclick=()=>{if(!mainPhoto&&!detailPhotos.length){alert('Agrega al menos una fotografía.');return}window.print()};
+render();
+</script>
+</body>
+</html>
